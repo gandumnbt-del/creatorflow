@@ -1,0 +1,203 @@
+{
+  "name": "CreatorFlow - Approval Gate Starter",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "creatorflow/produce",
+        "responseMode": "lastNode"
+      },
+      "id": "p1",
+      "name": "Produce Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b=$input.first().json.body??$input.first().json;if(b.event==='health_check')return [{json:{ok:true}}];if(b.event!=='produce'||!b.content?.topic)throw new Error('Invalid brief');return [{json:{ok:true,contentId:b.content.id,draft:{title:b.content.topic,script:'',storyboard:'',caption:'',hashtags:'#Shorts',description:''},note:'Connect an AI provider node here.'}}];"
+      },
+      "id": "p2",
+      "name": "Validate Brief - Add AI Node",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}"
+      },
+      "id": "p3",
+      "name": "Production Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "creatorflow/approval",
+        "responseMode": "lastNode"
+      },
+      "id": "a1",
+      "name": "Approval Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b=$input.first().json.body??$input.first().json;if(b.event!=='approval'||b.approved!==true||!b.contentId)throw new Error('Explicit approval required');return [{json:{ok:true,approved:true,contentId:b.contentId}}];"
+      },
+      "id": "a2",
+      "name": "Validate Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}"
+      },
+      "id": "a3",
+      "name": "Approval Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "creatorflow/upload",
+        "responseMode": "lastNode"
+      },
+      "id": "u1",
+      "name": "Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b=$input.first().json.body??$input.first().json;const c=b.content??{};if(b.event!=='upload_approved_content'||b.approved!==true||b.approval_required!==true||!b.contentId||c.id!==b.contentId)throw new Error('UPLOAD BLOCKED: approval required');if(!c.topic)throw new Error('Missing content');return [{json:{ok:true,gate:'PASSED',content:c,warning:'Starter gate only checks payload. Add database approval lookup and signed one-time token before connecting YouTube.'}}];"
+      },
+      "id": "u2",
+      "name": "HARD GATE - Require Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}"
+      },
+      "id": "u3",
+      "name": "Upload Gate Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "Produce Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Brief - Add AI Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Brief - Add AI Node": {
+      "main": [
+        [
+          {
+            "node": "Production Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Approval": {
+      "main": [
+        [
+          {
+            "node": "Approval Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "HARD GATE - Require Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HARD GATE - Require Approval": {
+      "main": [
+        [
+          {
+            "node": "Upload Gate Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

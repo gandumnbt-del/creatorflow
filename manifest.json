@@ -1,1 +1,17 @@
-{"name":"YouTube Automation Studio","short_name":"YT Studio","start_url":"./","display":"standalone","background_color":"#0c1220","theme_color":"#101827","description":"Multi-channel YouTube production workflow","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "CreatorFlow Studio",
+  "short_name": "CreatorFlow",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
